@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# RetailPulse: local secrets and datasets
+.env
+.env.*
+!.env.example
+data/*.xlsx
+data/*.xls
+data/*.csv
+*.bak
