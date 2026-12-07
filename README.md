@@ -1,40 +1,131 @@
-# RetailPulse — Data Analysis Dashboard
+<div align="center">
 
-**Faculty of Computers & Information, Zagazig University (FCI-ZU)**
+# 📊 RetailPulse
+### Retail Sales Data Analysis & Dashboard
 
-A focused university Data Analysis project that reads the original UCI Online Retail
-dataset, stores its **full 541,909 source records** in SQL Server, and provides
-a small interactive dashboard with persistent data entry.
+**Faculty of Computers & Information — Zagazig University | Data Analysis Practical Project**
 
-## Tech stack
+A local, role-based application for exploring retail transactions, cleaning and transforming data for analysis, visualizing sales, and recording new transactions in Microsoft SQL Server.
 
-Python 3.11 · Pandas · NumPy · Matplotlib · Seaborn · Streamlit ·
-Microsoft SQL Server Express · pyodbc
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?logo=pandas&logoColor=white)
+![SQL Server](https://img.shields.io/badge/Microsoft-SQL%20Server-CC2927)
+![Dataset](https://img.shields.io/badge/Original%20Records-541%2C909-00897B)
 
-## Application pages
+</div>
 
-1. **Dashboard:** Revenue, unique invoices, units sold, known customers,
-   monthly trend, country and product breakdown, date/country filters.
-2. **Data Management:** Add and edit sales records, save to SQL Server, and
-   read saved transactions after restarting.
-3. **Statistical Analysis:** Missing/duplicate diagnostics, mean, median,
-   standard deviation, skewness, excess kurtosis, Matplotlib/Seaborn plots,
-   groupby aggregations, and invoice-level empirical probabilities.
+---
 
-## Setup on Windows
+## 📌 Project Overview
 
-Prerequisites: Python 3.11, Git, SQL Server Express and SSMS, and
-**ODBC Driver 18 for SQL Server**.
+RetailPulse analyzes real retail transactions and provides a dashboard that can **save new data and reflect the changes**. The source is the **UCI Online Retail dataset (December 2010 – December 2011)**, containing 541,909 transaction-line records.
 
-From the project directory, run:
+**Main objectives:**
+- Examine the original data without silently overwriting missing values, cancellations or unusual sales.
+- Demonstrate data cleaning, transformation, exploratory analysis and basic probability.
+- Summarize trends and product/country performance using clear charts and Pandas grouping.
+- Store new transactions permanently in **SQL Server** and refresh dashboard calculations.
+
+> **Scope:** A local university Data Analysis system, not an enterprise ERP, a machine-learning model or an online commercial application.
+
+## 🧭 Features & User Roles
+
+| Role | Dashboard | Workflow & Quality | Charts & Statistics | Add/Edit Demo Sales |
+|---|:---:|:---:|:---:|:---:|
+| Admin | ✅ | ✅ | ✅ | ✅ |
+| Analyst | ✅ | ✅ | ✅ | — |
+| Viewer | ✅ | — | — | — |
+
+- Local login with three different usernames and passwords.
+- Passwords are stored as salted **PBKDF2-HMAC-SHA256 hashes**, outside GitHub.
+- Admin changes are restricted to **manually added transactions**. Historical source records remain read-only in the application.
+- The user system is designed for **local classroom demonstration**, not internet-exposed security. SQL Server is trusted under the Windows account running the application.
+
+## 🔄 Data Analytics Workflow
+
+```text
+Original Online Retail.xlsx
+          │
+          ▼
+1. Collection & Understanding  → Excel import / SQL Server / data types
+          │
+          ▼
+2. Data Cleaning & Validation   → missing values / possible duplicates / IQR outliers
+          │
+          ▼
+3. Transformation              → types / TotalSales / year & month / Min-Max example
+          │
+          ▼
+4. Exploratory Data Analysis    → mean / median / mode / variance / skewness / kurtosis
+          │
+          ▼
+5. Visualization                → line / bar / area / pie / histogram / box / scatter / heatmap
+          │
+          ▼
+6. Grouping & Aggregation       → groupby / sum / mean / min / max / count
+          │
+          ▼
+7. Probability                  → complement / addition / intersection / conditional / Bayes
+          │
+          ▼
+Interactive Dashboard & Insights
+```
+
+**Important:** Database imports preserve all source rows. A **separate analytical view** filters cancelled or nonpositive-price/quantity lines for positive gross-sales calculations. Potential duplicate lines and outliers are flagged for inspection, not automatically deleted.
+
+## 📈 Dashboard & Visualizations
+
+- **KPIs:** Gross sales revenue (GBP), unique invoices, units sold, known customers.
+- **Filters:** Country and invoice date range.
+- **Charts:** Line, bar, area, pie, histogram, box plot, scatter, and correlation heatmap.
+- **Statistical measures:** Mean, median, mode, variance, standard deviation, skewness, excess kurtosis.
+- **Grouped summaries:** Sales by country and product.
+- **Probability:** Historical invoice-level cancellation probabilities, not future predictions.
+
+### Screenshots
+
+Screenshots from the running local dashboard can be added to `docs/screenshots/` after the interface is verified.
+
+## 🛠️ Technologies
+
+| Layer | Tools |
+|---|---|
+| Language | Python 3.11 |
+| Data processing | Pandas, NumPy |
+| Charts | Matplotlib, Seaborn |
+| Local interface | Streamlit |
+| Data storage | Microsoft SQL Server Express |
+| SQL connection | pyodbc, Microsoft ODBC Driver 18 |
+| Editor and version control | VS Code, Git, GitHub |
+
+## ▶️ Installation & Run (Windows)
+
+**Requirements:** Python 3.11, SQL Server Express, SSMS, ODBC Driver 18. The historical dataset must already be loaded into `RetailPulseDB.dbo.Sales`.
+
+1. Clone or update the repository:
+
+```powershell
+git clone https://github.com/ENG0Abdulrahman0Ali/FCI-ZU-RetailPulse.git
+cd FCI-ZU-RetailPulse
+```
+
+If you already cloned it, just run `git pull --ff-only origin main` in your existing project directory.
+
+2. Create or reuse a virtual environment and install dependencies:
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+3. Create a local `.env` from `.env.example` **only if you do not already have one**:
+
+```powershell
 Copy-Item .env.example .env
 ```
 
-Set the real local SQL Server instance in `.env`:
+Verify the SQL Server instance matches SSMS, for example:
 
 ```ini
 SQL_SERVER=localhost\SQLEXPRESS
@@ -44,112 +135,104 @@ SQL_AUTH=windows
 SQL_TRUST_SERVER_CERTIFICATE=yes
 ```
 
-Do not commit `.env`. Use Windows Authentication for the local setup.
-
-### 1. Create or upgrade the database schema (required before full import)
-
-Open **SSMS**, connect to `localhost\SQLEXPRESS`, and execute the **entire**
-`sql/schema.sql` file. **Run it again even if the old Sales table already
-exists**: the original table rejected negative prices, while the complete
-source has two such records. The updated script safely expands UnitPrice to
-`DECIMAL(18,6)`, removes the old price restriction, and adds a row-source
-tracking column to resume interrupted imports. It does not delete existing sales.
-
-### 2. Import the FULL original dataset
-
-Download the original source from
-https://archive.ics.uci.edu/dataset/352/online+retail
-and save it locally as `data/Online Retail.xlsx`. If this exact file is already
-in that folder, do not download a second copy.
+4. **Create the three local login accounts (once):**
 
 ```powershell
-.\.venv\Scripts\python.exe seed_data.py --file "data/Online Retail.xlsx"
+.\.venv\Scripts\python.exe setup_users.py
 ```
 
-- **No sampling**; the expected source has **541,909 data rows**.
-- The script retains cancellations, negative quantities, negative prices, zero
-  prices, and missing optional Description/CustomerID.
-- Batches of 3,000 rows are committed separately, so a failed or interrupted
-  run can resume by executing the same command.
-- If all original rows have already been imported, the command safely does
-  nothing. A changed/partial noncontiguous source is rejected, not combined
-  silently.
-- Check progress messages and the final `SUCCESS` report before proceeding.
-- The database retains the raw values; valid-sales filtering is performed in
-  Pandas for the KPIs rather than deleting source records.
+The setup prompts you privately for one Admin, one Analyst, and one Viewer account. Passwords are not displayed or committed.
 
-Check the result in SSMS:
-
-```sql
-USE RetailPulseDB;
-SELECT [Source], COUNT(*) AS RowsStored
-FROM dbo.Sales
-GROUP BY [Source];
-
-SELECT COUNT(*) AS ImportedRows
-FROM dbo.Sales
-WHERE [Source] = N'dataset';
-```
-
-Expected imported count: **541909**. Manually entered transactions appear
-separately as `Source='manual'`.
-
-### 3. Run the dashboard
+5. **Start the app** by double-clicking `run.bat`, or run:
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Verify: Add a positive-price sale in **Data Management**, open the Dashboard
-to view updated KPIs, restart the app and confirm the sale persists. You can
-edit the record and confirm the change remains after restart.
+Then open **http://localhost:8501** and sign in. Stop the app from the terminal using `Ctrl+C`.
 
-## Concepts from seven lectures
+### First-time database import only
 
-| Lecture | Implemented examples |
-|---|---|
-| 1 — Data Analytics | Sales questions and business KPIs |
-| 2 — Understanding Data | Excel load, DataFrame, basic statistics |
-| 3 — Data Preprocessing | Missing values, duplicate diagnostics, type conversions, valid-sales filtering |
-| 4 — Skewness & Kurtosis | Pandas `skew()` / `kurt()` |
-| 5 — Visualization | Line, bar, histogram, box, scatter |
-| 6 — Grouping & Aggregation | `groupby`, `agg`, `sum`, `mean`, `count` |
-| 7 — Probability | Complement, addition, conditional probability and Bayes using invoice frequencies |
+If `dbo.Sales` has not been populated yet, execute `sql/schema.sql` in SSMS and run:
 
-## Data rules and limitations
-
-- **Source:** UCI Online Retail data, Dec 2010–Dec 2011. Source rows may
-  include negative quantities/prices; do not drop or overwrite them.
-- An `InvoiceNo` beginning with `C` is treated as cancellation; one
-  invoice may contain multiple item rows.
-- Positive sales KPIs exclude cancellation codes, nonpositive quantities,
-  and nonpositive prices. This is gross sales revenue, **not profit**.
-- Invoice-level probabilities treat each unique invoice once, rather than
-  treating each product row as a separate order. These are descriptive
-  historical rates, not predictive probabilities.
-- `CustomerID` and `Description` may be NULL. `Source='manual'` marks
-  demonstration transactions separate from the imported original data.
-- The app is a **local classroom project**, not a cloud or production service.
-
-## Project files
-
-```text
-app.py                 Streamlit UI
-database.py            SQL Server data access
-analysis.py            Pandas analytics and probability
-seed_data.py           Full import, batched and resumable
-sql/schema.sql         Create/upgrade SQL Server schema
-data/README.md         Original dataset attribution
-requirements.txt       Python packages
-.env.example           Configuration example (no secrets)
-.gitignore             Ignores local environment/data files
-README.md              Project overview and setup
+```powershell
+.\.venv\Scripts\python.exe seed_data.py --file "data/Online Retail.xlsx"
 ```
 
-## Dataset attribution
+This imports the full 541,909 source records in batches, supports an interrupted import, and prevents re-importing a completed dataset.
 
-Online Retail, UCI Machine Learning Repository:
-https://archive.ics.uci.edu/dataset/352/online+retail
+Verify with:
 
-Team membership: up to four students from the same section; names to be
-provided at academic submission.
+```sql
+USE RetailPulseDB;
+SELECT [Source], COUNT(*) AS TotalRecords
+FROM dbo.Sales GROUP BY [Source];
+```
+
+**Do not import again if the original 541,909 records are already stored.**
+
+## 📚 Connection to Data Analysis Lectures
+
+| Lecture | Practical coverage |
+|---|---|
+| 1 — Data Analytics | Defining analysis questions and KPIs |
+| 2 — Understanding Data | Data types, structure, DataFrame, initial exploration |
+| 3 — Data Preprocessing | Missing values, duplicates, IQR outliers, transformations, scaling example |
+| 4 — Skewness & Kurtosis | Descriptive statistics and distribution shape |
+| 5 — Visualization | Matplotlib and Seaborn chart types |
+| 6 — Grouping & Aggregation | `groupby()`, `agg()`, `sum()`, `mean()`, `min()`, `max()`, `count()` |
+| 7 — Probability | Basic and conditional probability, complement, addition, Bayes |
+
+## 📂 Repository Structure
+
+```text
+RetailPulse/
+├── app.py                  # Streamlit UI and role-based pages
+├── auth.py                 # Password verification and page permissions
+├── setup_users.py          # One-time local account setup
+├── analysis.py             # Pandas workflow and statistical calculations
+├── charts.py               # Matplotlib and Seaborn visualizations
+├── database.py             # SQL Server access and data management
+├── seed_data.py            # Original dataset import (full file)
+├── run.bat                 # One-click Windows launcher
+├── requirements.txt
+├── .env.example            # Non-secret configuration template
+├── sql/
+│   └── schema.sql
+├── data/
+│   └── README.md
+└── README.md
+```
+
+Local `.env`, `.venv/` and `config/users.json` must not be uploaded. The workbook is tracked in this repository from its earlier import and its source is credited below.
+
+## ✅ Basic Acceptance Checks
+
+1. Launch the app and sign in with each of the three roles.
+2. Confirm **Viewer** only sees Dashboard, while **Analyst** sees analysis but no sales editing.
+3. With **Admin**, add a sale and verify it appears in SQL Server.
+4. Check the updated dashboard KPIs, restart the application, and verify the saved record persists.
+5. Edit a manually added record; confirm historical imported lines are not editable through the UI.
+6. Visit Data Workflow, charts, grouping and probability screens.
+
+## 📦 Dataset & Attribution
+
+[Online Retail — UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/352/online+retail)
+
+The dataset contains transactions from a UK-based online retailer (2010–2011).
+`CustomerID` and `Description` can be missing. Negative quantities and prices
+are preserved. Revenue is a filtered gross-sales measure, **not profit**.
+
+---
+
+<div align="center">
+
+### 📊 Project Views
+
+![Project Views](https://api.visitorbadge.io/api/visitors?path=github.com%2FENG0Abdulrahman0Ali%2FFCI-ZU-RetailPulse&style=flat&color=blueviolet&label=Project%20Views)
+
+<sub>This third-party badge reflects image requests, not verified unique visitors or GitHub Traffic statistics. On a private repository it may be incomplete; the external badge provider can see the repository path.</sub>
+
+**Maintained by [@ENG0Abdulrahman0Ali](https://github.com/ENG0Abdulrahman0Ali)**
+
+</div>
