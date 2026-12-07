@@ -66,7 +66,10 @@ account = st.session_state["account"]
 role = account.get("role")
 username = account.get("username")
 # Revalidate against the server's local accounts on each rerun.
-if role not in ("admin", "analyst", "viewer") or username not in load_users():
+stored_user = load_users().get(username)
+if (role not in ("admin", "analyst", "viewer")
+        or not isinstance(stored_user, dict)
+        or stored_user.get("role") != role):
     del st.session_state["account"]
     st.rerun()
 
@@ -275,7 +278,7 @@ def sales_management():
                 load_data.clear()
                 st.success("New record saved in SQL Server.")
                 st.rerun()
-            except (ValueError, PermissionError, Exception) as error:
+            except Exception as error:
                 st.error(str(error))
 
     st.subheader("Edit Saved Manual Entries")
