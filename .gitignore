@@ -230,3 +230,7 @@ data/*.xlsx
 data/*.xls
 data/*.csv
 *.bak
+
+# Local application credentials and editor settings
+config/users.json
+.vscode/
