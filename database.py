@@ -47,16 +47,12 @@ def db():
 def load_sales():
     """Read current stored dataset. The Streamlit app caches this call."""
     with db() as connection:
-        cursor = connection.cursor()
-        cursor.execute("""
+        return pd.read_sql_query("""
             SELECT SaleID, InvoiceNo, StockCode, Description, Quantity,
                    InvoiceDate, UnitPrice, CustomerID, Country, [Source]
             FROM dbo.Sales
             ORDER BY SaleID
-        """)
-        columns = [column[0] for column in cursor.description]
-        rows = cursor.fetchall()
-    return pd.DataFrame.from_records(rows, columns=columns)
+        """, connection)
 
 
 def load_manual_sales(limit=250):
