@@ -31,7 +31,7 @@
 - The viewer counter in the README is not a verified unique visitor metric.
 
 ## Current status
-- **AWAITING_AGENT_LAUNCH** — handoff documents prepared; no Codex/Astra work has started. Do not count milestones M0-M6 as done.
+- **M0 audit recorded; M1 IN_PROGRESS** — coding session launched on 2026-12-08. Runtime dependency installation awaits owner response; local SQL integration remains UNVERIFIED.
 - Next action: open this private repo in an available Codex coding session, request to follow root `AGENTS.md`, read `docs/CODEX_WORK_ORDER.md`, and update this file after EVERY milestone.
 - Permissions: none granted for destructive changes, merge, deploy or private-account changes.
 - Blocker if running from here: no direct Codex/Astra task-launch capability in the connected tools.
@@ -59,3 +59,19 @@ Commit / PR:
 - Git clone failed: could not resolve github.com. Connected GitHub file access works; continuing safe audit through that connection.
 - No SQL commands, imports, schema changes or data writes executed.
 - Next: inspect source, tests, CI and available local environment before proposing changes.
+
+### 2026-12-08 Africa/Cairo — M0 audit findings (before code changes)
+- Evidence: read all seven root Python modules, requirements, launcher, README, SQL schema, tests and CI configuration on work branch. Latest main CI run 47922168027: success; job 146987818370 reports syntax and unit steps successful. This is not SQL/Streamlit end-to-end evidence.
+- P1: app.py renders raw connection exceptions to all authenticated roles; suppress database details.
+- P1: auth.load_users raises on malformed/unreadable JSON; sign-in should fail closed with useful setup guidance. Unknown roles currently receive Dashboard from allowed_pages.
+- P1: manual sales validation truncates fractional quantities; accepts nonfinite price until driver failure; omits CustomerID length and update text length checks. Validate before connecting, and test denied actors and historical updates with mocked connections.
+- P2: prepare(empty) has no derived schema; null/invalid dates and numeric fields are not reported in quality counts. Add edge-case coverage and explicit diagnostics, preserving raw input.
+- P2: missing product descriptions can become non-string plot labels; constant heatmap columns give undefined correlations. Add chart empty/constant/null tests.
+- P2: repeated positive-view copies and date-to-object conversion add dashboard cost; optimize narrowly, retain existing 90-second cache.
+- P2: manual edit widgets retain prior values when selected SaleID changes; key edit form by selected ID. Manual fetch exceptions are unhandled; immediate rerun discards save confirmation.
+- P2: README needs test commands, scope of filters/sampling, restart persistence checklist and troubleshooting. Existing visitor badge already accurately disclaims unique visitor counts.
+- Protected: update SQL already includes Source='manual'; no schema/import/data modification needed.
+- Limits: lecture PDFs absent from repository docs; stated seven-lecture outline reviewed, exact lecture alignment UNVERIFIED. Referenced G: project path unavailable.
+- Baseline: Python 3.11 compileall passed. Unit discovery failed at import with ModuleNotFoundError: pandas; all declared runtime libraries absent. Installation consent requested per Streamlit skill. No SQL connection attempted.
+- Plan: M1 reproducible regression harness; M2 fail-closed auth and write validation; M3 data edge cases; M4 chart/page state; M5 startup/docs; M6 test results and PR only after passing checks.
+- Session-start checkpoint commit: 248bd346a43b3ed6f08a8773645cb1d080cca9b9.
