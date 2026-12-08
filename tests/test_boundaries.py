@@ -21,6 +21,23 @@ def sample():
 
 
 class AnalysisBoundaries(unittest.TestCase):
+    def test_empty_preparation_has_derived_schema(self):
+        frame = analysis.prepare(pd.DataFrame())
+        self.assertTrue(frame.empty)
+        self.assertTrue({"Cancelled", "TotalSales", "InvoiceYear", "InvoiceMonth"}.issubset(frame.columns))
+        self.assertTrue(analysis.scaled_preview(frame).empty)
+
+    def test_invalid_quality_counts_and_finite_sales(self):
+        source = sample()
+        source.loc[0, "UnitPrice"] = float("inf")
+        source.loc[1, "InvoiceDate"] = "invalid"
+        frame = analysis.prepare(source)
+        report = analysis.data_quality(frame)
+        self.assertEqual(report["Missing or nonfinite prices"], 1)
+        self.assertEqual(report["Missing or invalid dates"], 1)
+        self.assertTrue(analysis.valid_sales(frame).empty)
+        self.assertEqual(len(frame), len(source))
+
     def test_input_is_unchanged(self):
         source = sample()
         before = source.copy(deep=True)
