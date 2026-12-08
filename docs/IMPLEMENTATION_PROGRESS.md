@@ -21,7 +21,7 @@
 - [!] M3 — Course-aligned data pipeline clarity and data quality/EDA accuracy.
 - [!] M4 — Dashboard/charts correctness, performance and manual-sales flow.
 - [x] M5 — README polish / Windows startup / privacy notes.
-- [ ] M6 — CI + local verification (if possible) + owner-reviewed PR.
+- [!] M6 — automated verification passed and draft PR opened; owner review and real SQL acceptance pending.
 
 ## Known risks to verify during M0
 - CI checks 9 **unit tests** + syntax only; not a complete local SQL Server/Streamlit smoke test.
@@ -31,8 +31,8 @@
 - The viewer counter in the README is not a verified unique visitor metric.
 
 ## Current status
-- **M6 IN_PROGRESS** — 33 local automated tests passed; M0-M5 implementation work recorded below. Real SQL persistence, exact lecture-PDF alignment and browser visual review remain UNVERIFIED.
-- Next action: open this private repo in an available Codex coding session, request to follow root `AGENTS.md`, read `docs/CODEX_WORK_ORDER.md`, and update this file after EVERY milestone.
+- **OWNER_REVIEW_PENDING** — Draft PR #2 open; 33 local and CI tests passed. M6 remains incomplete until owner review and local acceptance. Real SQL persistence, exact lecture-PDF alignment and browser visual review remain UNVERIFIED.
+- Next action: owner reviews draft PR #2 and runs the README local acceptance checklist against the existing SQL instance after backup/explicit write approval. Provide original lecture PDFs for exact alignment review.
 - Permissions: none granted for destructive changes, merge, deploy or private-account changes.
 - Remaining environment limits: Git CLI DNS unavailable; GitHub API works. SQL environment/credentials absent. Loopback HTTP verification timed out.
 
@@ -113,3 +113,11 @@ Commit / PR:
 - Changed-file secret scan found only environment-variable reads, password widget and synthetic test sentinels. No .env, users.json, workbook, SQL schema or importer changes included.
 - M4 commit: 3e137416a56d20b0780b87bfd1e4b81cabbf9f3e. Next: open owner-review PR, verify fresh CI, record final commit and outstanding local acceptance.
 - M3 [!] means exact original lecture PDFs unavailable; code/tests complete against supplied outline. M4 [!] means real SQL save/restart and browser visual checks unverified; automated page/chart tests pass. Type checker not installed/configured; syntax/runtime tests used, no extra dependencies introduced.
+
+### 2026-12-08 Africa/Cairo — M6 automated delivery verified; owner acceptance PENDING
+- Draft PR: https://github.com/ENG0Abdulrahman0Ali/FCI-ZU-RetailPulse/pull/2 (open, not merged).
+- Implementation head: ae03328bd515a4d221ff919663bf3005024a51c5. GitHub Actions run 48075792372 / job 147510309421: SUCCESS; compileall passed; 33 tests passed in 7.660s. Local matching suite: 33 passed in 35.427s.
+- Reviewed all 11 PR file paths and relevant code diffs. No changes to SQL schema, seed_data.py, requirements.txt, source workbook, .env or local account files. No secrets added; test passwords are synthetic only. No data writes, reimport, merge, public deployment, visibility or collaborator changes performed.
+- CI warnings remaining: expected AppTest bare-mode ScriptRunContext notices and preexisting GitHub Actions Node deprecation. No new chart or Streamlit width deprecations in final tests.
+- Resume: verify latest documentation-only checkpoint CI, then owner review. Real SQL save/restart is UNVERIFIED: environment lacks owner's G: project, local SQL configuration and credentials. Do not run schema/import scripts. Obtain backup and explicit owner authorization before any live test insert/update.
+- Exact lecture alignment and browser visual/accessibility review remain UNVERIFIED. HTTP loopback health check timed out; temporary server stopped. No claim of visual certification or measured full-dataset performance.
