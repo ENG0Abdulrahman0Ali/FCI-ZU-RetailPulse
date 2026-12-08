@@ -29,6 +29,7 @@ class AnalysisBoundaries(unittest.TestCase):
 
     def test_invalid_quality_counts_and_finite_sales(self):
         source = sample()
+        source["UnitPrice"] = source["UnitPrice"].astype(float)
         source.loc[0, "UnitPrice"] = float("inf")
         source.loc[1, "InvoiceDate"] = "invalid"
         frame = analysis.prepare(source)
@@ -118,6 +119,10 @@ class DatabaseBoundaries(unittest.TestCase):
 
 
 class ChartBoundaries(unittest.TestCase):
+    def test_constant_heatmap_has_no_undefined_plot(self):
+        frame = analysis.prepare(pd.concat([sample().iloc[:1]] * 3, ignore_index=True))
+        self.assertIsNone(charts.heatmap_chart(frame))
+
     def tearDown(self):
         plt.close("all")
 

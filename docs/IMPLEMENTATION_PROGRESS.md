@@ -97,3 +97,11 @@ Commit / PR:
 - .venv/Scripts/python.exe -m unittest discover -s tests -p test_boundaries.py -v: 11 tests passed in 2.210s, including new empty-schema and invalid-quality regressions.
 - Existing stages, descriptive statistics, grouping and invoice-level empirical probabilities retained. Missing Country is filled with Unknown in the in-memory analytical copy; other optional NULLs retained. No ML or prediction added.
 - M2 commit: b1e25b657a8f942e47fae975afe4a44ee58fb863. Next: chart degeneracy, display warnings, filter performance and manual UI tests (M4).
+
+### 2026-12-08 Africa/Cairo — M4 automated checks DONE; live SQL/visual review UNVERIFIED
+- Country pie uses percentage legend instead of overlapping labels. Box plot includes all valid prices/outliers; histogram retains labeled 99th-percentile display limit. Constant correlation matrices return an empty state. Figures close in finally; supported Streamlit versions receive descriptive chart alt text.
+- Date filtering uses vectorized timestamps with inclusive end day, avoiding .dt.date object conversion. Partial date ranges prompt completion. Dashboard filter scope is explicit. Removed deprecated use_container_width arguments while retaining requirements compatibility.
+- .venv/Scripts/python.exe -m unittest discover -s tests -v: 33 tests passed in 35.427s. Added chart-group navigation, manual-save cache refresh/notice and selected-record form tests. All SQL mocked. Source charts were rendered to Matplotlib canvases.
+- Real headless Streamlit server started on loopback 8765, but HTTP health/OpenAPI requests timed out in this environment; server stopped. Agent API/browser visual verification UNVERIFIED. AppTest page rendering passed. No credentials or database access attempted.
+- Remaining performance limits: full SQL table still loaded every cache expiry; no measured real 541,909-row SQL timings. Do not claim a production benchmark.
+- Next: M5 launcher/docs, M6 CI on branch plus owner review PR. No live manual insert without explicit approval and backup.

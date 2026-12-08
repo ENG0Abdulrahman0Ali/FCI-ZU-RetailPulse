@@ -20,7 +20,7 @@ class AppSmokeTests(unittest.TestCase):
         self.addCleanup(st.cache_data.clear)
         self.stack.enter_context(patch("database.get_connection", side_effect=AssertionError("Real SQL forbidden in tests")))
         self.load = self.stack.enter_context(patch("database.load_sales", return_value=sample()))
-        self.stack.enter_context(patch("database.load_manual_sales", return_value=sample().iloc[:0]))
+        self.manual = self.stack.enter_context(patch("database.load_manual_sales", return_value=sample().iloc[:0]))
         self.add = self.stack.enter_context(patch("database.add_sale"))
         self.update = self.stack.enter_context(patch("database.update_sale"))
         self.users = {role: {"role": role, **auth.make_password_record("test-only-password")}
@@ -84,3 +84,32 @@ class AppSmokeTests(unittest.TestCase):
         at.multiselect[0].set_value([]).run()
         self.assertFalse(at.exception)
         self.assertEqual(at.metric[0].value, "£0.00")
+
+    def test_chart_groups_render(self):
+        at = self.app("analyst")
+        at.sidebar.radio[0].set_value("Visualizations").run()
+        for group in at.selectbox[0].options:
+            at.selectbox[0].set_value(group).run()
+            self.assertFalse(at.exception)
+
+    def test_manual_save_refreshes_cache_and_shows_notice(self):
+        at = self.app("admin")
+        at.sidebar.radio[0].set_value("Sales Management").run()
+        at.button[0].click().run()
+        self.assertFalse(at.exception)
+        self.add.assert_called_once()
+        self.assertEqual(self.add.call_args.kwargs["actor_role"], "admin")
+        self.assertTrue(at.success)
+        self.assertGreaterEqual(self.load.call_count, 2)
+
+    def test_switching_manual_entry_loads_correct_values(self):
+        rows = sample().iloc[:2].copy()
+        rows["SaleID"] = [101, 102]
+        rows["Description"] = ["First product", "Second product"]
+        self.manual.return_value = rows
+        at = self.app("admin")
+        at.sidebar.radio[0].set_value("Sales Management").run()
+        at.selectbox[0].set_value(102).run()
+        self.assertFalse(at.exception)
+        edit_fields = [field for field in at.text_input if field.label == "Description"]
+        self.assertEqual(edit_fields[-1].value, "Second product")

@@ -1,5 +1,6 @@
 """Matplotlib / Seaborn charts used by the Streamlit dashboard (Lecture 5)."""
 import matplotlib.pyplot as plt
+import inspect
 import pandas as pd
 import seaborn as sns
 
@@ -38,7 +39,9 @@ def pie_chart(df):
     if other > 0:
         series = pd.concat([series, pd.Series({"Other": other})])
     fig, ax = plt.subplots(figsize=(6.5, 4.5))
-    ax.pie(series.values, labels=series.index, autopct="%1.1f%%", startangle=90)
+    wedges, _ = ax.pie(series.values, startangle=90)
+    labels = [f"{name}: {value / series.sum():.1%}" for name, value in series.items()]
+    ax.legend(wedges, labels, loc="center left", bbox_to_anchor=(1, .5), frameon=False)
     ax.axis("equal")
     ax.set_title("Revenue Share by Country")
     fig.tight_layout()
@@ -63,11 +66,11 @@ def box_chart(df):
     sales = valid_sales(df)
     if sales.empty:
         return None
-    upper = sales["UnitPrice"].quantile(.99)
-    view = sales.loc[sales["UnitPrice"] <= upper, "UnitPrice"]
+    view = sales["UnitPrice"]
     fig, ax = plt.subplots(figsize=(7, 3.5))
-    sns.boxplot(x=view, ax=ax)
-    ax.set(title="Unit Price Box Plot (up to 99th percentile)", xlabel="GBP")
+    orientation = {"orientation": "horizontal"} if "orientation" in inspect.signature(ax.boxplot).parameters else {"vert": False}
+    ax.boxplot(view, **orientation)
+    ax.set(title="Unit Price Box Plot (all valid sales)", xlabel="GBP", yticks=[])
     fig.tight_layout()
     return fig
 
@@ -99,6 +102,8 @@ def heatmap_chart(df):
         n=min(10000, len(sales)), random_state=42
     )
     correlation = subset.corr(numeric_only=True)
+    if not correlation.notna().any().any():
+        return None
     fig, ax = plt.subplots(figsize=(7, 3.5))
     sns.heatmap(correlation, annot=True, vmin=-1, vmax=1, cmap="coolwarm", ax=ax)
     ax.set_title("Correlation Heatmap (sample of valid sales)")
