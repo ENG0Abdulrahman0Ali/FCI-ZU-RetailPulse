@@ -91,3 +91,9 @@ Commit / PR:
 - Warnings observed: existing use_container_width deprecation; seaborn/matplotlib boxplot deprecation; expected AppTest bare-mode warnings. Address UI warnings in M4.
 - Git clone still unavailable (DNS) despite granted network; changes saved through connected GitHub API. Source snapshots in work/RetailPulse are not a Git checkout.
 - Next: M3 quality diagnostics and schema consistency, then M4 chart and filter checks. Lecture PDFs and real SQL save/restart test remain unverified.
+
+### 2026-12-08 Africa/Cairo — M3 code/tests DONE; exact lecture alignment UNVERIFIED
+- analysis.py preserves derived column schema for empty inputs, parses mixed date values, reports invalid dates/nonfinite numbers, excludes nonfinite values from positive sales and scaling/IQR only. Original input frames and SQL data remain unchanged.
+- .venv/Scripts/python.exe -m unittest discover -s tests -p test_boundaries.py -v: 11 tests passed in 2.210s, including new empty-schema and invalid-quality regressions.
+- Existing stages, descriptive statistics, grouping and invoice-level empirical probabilities retained. Missing Country is filled with Unknown in the in-memory analytical copy; other optional NULLs retained. No ML or prediction added.
+- M2 commit: b1e25b657a8f942e47fae975afe4a44ee58fb863. Next: chart degeneracy, display warnings, filter performance and manual UI tests (M4).
