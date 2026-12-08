@@ -75,3 +75,9 @@ Commit / PR:
 - Baseline: Python 3.11 compileall passed. Unit discovery failed at import with ModuleNotFoundError: pandas; all declared runtime libraries absent. Installation consent requested per Streamlit skill. No SQL connection attempted.
 - Plan: M1 reproducible regression harness; M2 fail-closed auth and write validation; M3 data edge cases; M4 chart/page state; M5 startup/docs; M6 test results and PR only after passing checks.
 - Session-start checkpoint commit: 248bd346a43b3ed6f08a8773645cb1d080cca9b9.
+
+### 2026-12-08 Africa/Cairo — M1 harness prepared; execution IN_PROGRESS
+- Added tests/test_boundaries.py: input preservation, empty/null/date cases, constant scaling, denied actor writes, historical update rollback and parameterized manual inserts, chart canvas rendering.
+- All DB operations mocked; no local SQL access. Reviewed prior CI logs: 9 tests passed in 0.157s.
+- Owner authorized isolated requirements installation; download running. Full suite pending installation. Independent stdlib auth regression checks: 4 passed locally (M2 edits not yet committed).
+- Next: finish installation, run full baseline and Streamlit AppTest; then record M2 changes and results.
