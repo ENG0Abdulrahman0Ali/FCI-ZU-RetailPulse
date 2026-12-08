@@ -81,3 +81,13 @@ Commit / PR:
 - All DB operations mocked; no local SQL access. Reviewed prior CI logs: 9 tests passed in 0.157s.
 - Owner authorized isolated requirements installation; download running. Full suite pending installation. Independent stdlib auth regression checks: 4 passed locally (M2 edits not yet committed).
 - Next: finish installation, run full baseline and Streamlit AppTest; then record M2 changes and results.
+
+### 2026-12-08 Africa/Cairo — M1 DONE; M2 code/tests DONE (live SQL UNVERIFIED)
+- Isolated .venv installation succeeded after explicit owner consent. Python 3.11; Streamlit 1.68.0; Pandas 2.3.3.
+- Command: .venv/Scripts/python.exe -m unittest discover -s tests -v — 27 tests passed in 36.688s. Includes login gate, wrong password, successful login/logout, all role pages, deleted-user rejection, safe SQL error display and empty dashboard filters.
+- auth.py fails closed on unreadable/malformed account files and unknown roles. database.py validates whole-number quantities, finite positive rounded prices, SQL bounds, identifiers, text lengths and local datetime before opening a connection; parameterized writes and historical protection retained.
+- app.py hides driver errors, handles manual list failures, persists save notices and isolates edit form by SaleID. tests/test_auth.py, tests/test_app.py and tests/test_boundaries.py cover regressions with mocked DB access.
+- Existing setup_users.py already creates exactly one account per role with salted PBKDF2 and explicit replacement confirmation; no accounts created in this session.
+- Warnings observed: existing use_container_width deprecation; seaborn/matplotlib boxplot deprecation; expected AppTest bare-mode warnings. Address UI warnings in M4.
+- Git clone still unavailable (DNS) despite granted network; changes saved through connected GitHub API. Source snapshots in work/RetailPulse are not a Git checkout.
+- Next: M3 quality diagnostics and schema consistency, then M4 chart and filter checks. Lecture PDFs and real SQL save/restart test remain unverified.

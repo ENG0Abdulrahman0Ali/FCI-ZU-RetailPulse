@@ -49,6 +49,22 @@ class AnalysisBoundaries(unittest.TestCase):
 
 
 class DatabaseBoundaries(unittest.TestCase):
+    def test_invalid_inputs_never_open_connection(self):
+        with patch.object(database, "get_connection") as connect:
+            for quantity, price, description, country in (
+                (1.5, 2, "Pen", "UK"), (float("inf"), 2, "Pen", "UK"),
+                (1, float("nan"), "Pen", "UK"), (1, float("inf"), "Pen", "UK"),
+                (1, .001, "Pen", "UK"), (1, 1e12, "Pen", "UK"),
+                (1, 2, "x" * 256, "UK"), (1, 2, "Pen", "x" * 81),
+                (0, 2, "Pen", "UK"), (1, 2, "Pen", " ")
+            ):
+                with self.subTest(quantity=quantity, price=price):
+                    with self.assertRaises(ValueError):
+                        database.update_sale(1, description, quantity, price, country, actor_role="admin")
+            with self.assertRaises(ValueError):
+                database.add_sale("M1", "A", "Pen", 1, datetime(2026, 1, 1), 2, "x" * 31, "UK", actor_role="admin")
+            connect.assert_not_called()
+
     def test_write_functions_reject_non_admin_before_connection(self):
         with patch.object(database, "get_connection") as connect:
             for role in ("viewer", "analyst", "unknown", None):

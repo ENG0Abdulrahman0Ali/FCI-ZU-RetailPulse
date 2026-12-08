@@ -38,10 +38,11 @@ def verify_password(password, record):
 
 
 def load_users():
-    if not USERS_PATH.is_file():
+    try:
+        with USERS_PATH.open("r", encoding="utf-8") as file:
+            users = json.load(file)
+    except (OSError, ValueError):
         return {}
-    with USERS_PATH.open("r", encoding="utf-8") as file:
-        users = json.load(file)
     return users if isinstance(users, dict) else {}
 
 
@@ -55,6 +56,8 @@ def authenticate(username, password):
 
 
 def allowed_pages(role):
+    if role not in ROLES:
+        return []
     base = ["Dashboard"]
     if role in ("admin", "analyst"):
         base += ["Data Workflow", "Visualizations", "Statistics & Probability"]

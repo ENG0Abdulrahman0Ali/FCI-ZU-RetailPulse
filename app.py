@@ -37,7 +37,7 @@ def login_screen():
     st.title("RetailPulse")
     st.caption("Sales Data Analysis System | FCI-ZU")
     if not USERS_PATH.is_file() or not load_users():
-        st.warning("User accounts have not been configured on this computer.")
+        st.warning("Local accounts are missing or unreadable. Ask the administrator to check config/users.json or run setup.")
         st.code(r".\.venv\Scripts\python.exe setup_users.py", language="powershell")
         st.caption("Run this command once in VS Code Terminal to create the three local accounts.")
         st.stop()
@@ -63,6 +63,9 @@ if "account" not in st.session_state:
     login_screen()
 
 account = st.session_state["account"]
+if not isinstance(account, dict):
+    del st.session_state["account"]
+    st.rerun()
 role = account.get("role")
 username = account.get("username")
 # Revalidate against the server's local accounts on each rerun.
@@ -91,9 +94,8 @@ st.caption("Data Analysis practical project | SQL Server + Python + Pandas")
 
 try:
     raw = load_data()
-except Exception as error:
+except Exception:
     st.error("Unable to read RetailPulseDB. Check SQL Server and your local .env settings.")
-    st.code(str(error))
     st.stop()
 
 st.sidebar.caption(f"SQL Server records: {len(raw):,}")
@@ -256,6 +258,9 @@ def sales_management():
         st.error("Admin access required.")
         st.stop()
 
+    if "sale_notice" in st.session_state:
+        st.success(st.session_state.pop("sale_notice"))
+
     st.subheader("Add New Sales Record")
     with st.form("new_sale", clear_on_submit=True):
         left, right = st.columns(2)
@@ -276,14 +281,20 @@ def sales_management():
                          datetime.combine(date, time), price, customer, country,
                          actor_role=role)
                 load_data.clear()
-                st.success("New record saved in SQL Server.")
+                st.session_state["sale_notice"] = "New record saved in SQL Server. Dashboard data refreshed."
                 st.rerun()
-            except Exception as error:
+            except (ValueError, PermissionError) as error:
                 st.error(str(error))
+            except Exception:
+                st.error("Sale could not be saved. Ask the administrator to check the SQL connection.")
 
     st.subheader("Edit Saved Manual Entries")
     st.caption("Historical imported rows are read-only to preserve the original dataset.")
-    manual = load_manual_sales(250)
+    try:
+        manual = load_manual_sales(250)
+    except Exception:
+        st.error("Manual entries could not be loaded. Check the SQL connection and try again.")
+        return
     if manual.empty:
         st.info("No manually entered records yet.")
         return
@@ -291,7 +302,7 @@ def sales_management():
     id_to_row = {int(item["SaleID"]): item for _, item in manual.iterrows()}
     chosen_id = st.selectbox("Select Manual SaleID", list(id_to_row))
     item = id_to_row[chosen_id]
-    with st.form("edit_manual"):
+    with st.form(f"edit_manual_{chosen_id}"):
         description = st.text_input("Description", value=str(item["Description"] or ""))
         quantity = st.number_input("Quantity", min_value=1, value=int(item["Quantity"]))
         price = st.number_input("Unit Price (£)", min_value=0.01,
@@ -301,10 +312,12 @@ def sales_management():
             try:
                 update_sale(chosen_id, description, quantity, price, country, actor_role=role)
                 load_data.clear()
-                st.success("Changes saved to SQL Server.")
+                st.session_state["sale_notice"] = "Changes saved to SQL Server. Dashboard data refreshed."
                 st.rerun()
-            except Exception as error:
+            except (ValueError, PermissionError) as error:
                 st.error(str(error))
+            except Exception:
+                st.error("Changes could not be saved. Ask the administrator to check the SQL connection.")
 
 
 if page == "Dashboard":
