@@ -1,6 +1,6 @@
 # RetailPulse Implementation Progress — persisted checkpoint
 
-> Tracking for a coding agent. This file is intentionally separate from the student-facing README. **The coding-agent session has NOT been launched from this ChatGPT turn.** The checkpoint is a prepared handoff, not an asynchronous completion claim.
+> Tracking for a coding agent. This file is intentionally separate from the student-facing README. **A coding session started on 2026-12-08.** Original handoff evidence is retained below; latest checkpoints supersede its initial status.
 
 ## Handoff metadata
 - Repository: `ENG0Abdulrahman0Ali/FCI-ZU-RetailPulse` (**Private**)
@@ -8,19 +8,19 @@
 - Suggested work branch: `codex/retailpulse-v2-audit`
 - Scope: [CODEX_WORK_ORDER.md](CODEX_WORK_ORDER.md) and root [AGENTS.md](../AGENTS.md)
 - Dataset: `RetailPulseDB.dbo.Sales`, 541,909 original records were verified by the user; **DO NOT reimport**
-- Tool execution: No independent Codex/Astra runner connected to this chat; **NOT STARTED**
+- Tool execution: active Codex coding session; GitHub connector and isolated local Python tests available.
 - Last checkpoint author: ChatGPT (handoff preparation), 2026-12-07 Africa/Cairo
 
 ## Checklist
 - [x] H0 — Confirm repository is Private and accessible through connected GitHub integration.
 - [x] H1 — Review latest app/auth/analytics code, README and CI history enough to prepare the brief.
 - [x] H2 — Record requirements, safety gates, acceptance checks, and resumable process.
-- [ ] M0 — Codex audit of code, lectures (if accessible), risks and prioritized plan.
-- [ ] M1 — Baseline tests and reproducible smoke-test harness.
-- [ ] M2 — Login/role checks with negative tests and usability review.
-- [ ] M3 — Course-aligned data pipeline clarity and data quality/EDA accuracy.
-- [ ] M4 — Dashboard/charts correctness, performance and manual-sales flow.
-- [ ] M5 — README polish / Windows startup / privacy notes.
+- [x] M0 — Codex audit of code, lectures (if accessible), risks and prioritized plan.
+- [x] M1 — Baseline tests and reproducible smoke-test harness.
+- [x] M2 — Login/role checks with negative tests and usability review.
+- [!] M3 — Course-aligned data pipeline clarity and data quality/EDA accuracy.
+- [!] M4 — Dashboard/charts correctness, performance and manual-sales flow.
+- [x] M5 — README polish / Windows startup / privacy notes.
 - [ ] M6 — CI + local verification (if possible) + owner-reviewed PR.
 
 ## Known risks to verify during M0
@@ -31,10 +31,10 @@
 - The viewer counter in the README is not a verified unique visitor metric.
 
 ## Current status
-- **M0 audit recorded; M1 IN_PROGRESS** — coding session launched on 2026-12-08. Runtime dependency installation awaits owner response; local SQL integration remains UNVERIFIED.
+- **M6 IN_PROGRESS** — 33 local automated tests passed; M0-M5 implementation work recorded below. Real SQL persistence, exact lecture-PDF alignment and browser visual review remain UNVERIFIED.
 - Next action: open this private repo in an available Codex coding session, request to follow root `AGENTS.md`, read `docs/CODEX_WORK_ORDER.md`, and update this file after EVERY milestone.
 - Permissions: none granted for destructive changes, merge, deploy or private-account changes.
-- Blocker if running from here: no direct Codex/Astra task-launch capability in the connected tools.
+- Remaining environment limits: Git CLI DNS unavailable; GitHub API works. SQL environment/credentials absent. Loopback HTTP verification timed out.
 
 ## Agent checkpoint log (append, never replace prior evidence)
 | Time (Africa/Cairo) | Milestone | State | Commit / Test | Evidence / Next action |
@@ -105,3 +105,11 @@ Commit / PR:
 - Real headless Streamlit server started on loopback 8765, but HTTP health/OpenAPI requests timed out in this environment; server stopped. Agent API/browser visual verification UNVERIFIED. AppTest page rendering passed. No credentials or database access attempted.
 - Remaining performance limits: full SQL table still loaded every cache expiry; no measured real 541,909-row SQL timings. Do not claim a production benchmark.
 - Next: M5 launcher/docs, M6 CI on branch plus owner review PR. No live manual insert without explicit approval and backup.
+
+### 2026-12-08 Africa/Cairo — M5 DONE; M6 IN_PROGRESS
+- README documents branch review commands, safe .env copy, filtering/cache/sampling policy, troubleshooting, test commands and exact owner-approved SQL persistence checklist. Existing badge retained with truthful caveat; no fabricated screenshots or contributors.
+- run.bat checks environment, .env, accounts and dependencies; binds to loopback and returns exit 1 on failure. Temp-directory manual checks passed for missing environment, missing configuration and missing accounts. No automatic install/import/setup added.
+- Syntax: .venv/Scripts/python.exe -m compileall -q app.py analysis.py auth.py charts.py database.py seed_data.py setup_users.py tests — passed.
+- Changed-file secret scan found only environment-variable reads, password widget and synthetic test sentinels. No .env, users.json, workbook, SQL schema or importer changes included.
+- M4 commit: 3e137416a56d20b0780b87bfd1e4b81cabbf9f3e. Next: open owner-review PR, verify fresh CI, record final commit and outstanding local acceptance.
+- M3 [!] means exact original lecture PDFs unavailable; code/tests complete against supplied outline. M4 [!] means real SQL save/restart and browser visual checks unverified; automated page/chart tests pass. Type checker not installed/configured; syntax/runtime tests used, no extra dependencies introduced.
