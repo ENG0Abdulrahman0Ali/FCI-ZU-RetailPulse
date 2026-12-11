@@ -1,5 +1,7 @@
 """SQL Server data access; imported rows remain immutable from the UI."""
 import os
+from datetime import datetime
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from contextlib import contextmanager
 
 import pandas as pd
@@ -76,35 +78,63 @@ def require_admin(role):
         raise PermissionError("Only Admin may change sales records.")
 
 
+def validate_sale(description, quantity, price, country):
+    """Validate before opening SQL; widget limits alone are not authorization."""
+    if not isinstance(description, str) or not isinstance(country, str):
+        raise ValueError("Description and country must be text.")
+    description, country = description.strip(), country.strip()
+    if not country or len(country) > 80 or len(description) > 255:
+        raise ValueError("Country is required (80 characters max); description allows 255 characters.")
+    try:
+        units, amount = Decimal(str(quantity)), Decimal(str(price))
+        if not units.is_finite() or units != units.to_integral_value() or not 1 <= units <= 2147483647:
+            raise ValueError("Quantity must be a positive whole number within SQL INT range.")
+        if not amount.is_finite() or not 0 < amount < Decimal("1000000000000"):
+            raise ValueError("Price must be a positive finite amount within SQL DECIMAL range.")
+        amount = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if not 0 < amount < Decimal("1000000000000"):
+            raise ValueError("Price must round to at least 0.01 and fit the SQL column.")
+    except InvalidOperation as error:
+        raise ValueError("Quantity and price must be valid numbers.") from error
+    return description or None, int(units), amount, country
+
+
 def add_sale(invoice, stock, description, quantity, when, price, customer, country, *, actor_role):
     require_admin(actor_role)
-    if not invoice.strip() or not stock.strip() or not country.strip():
-        raise ValueError("Invoice number, stock code and country are required.")
-    if int(quantity) <= 0 or float(price) <= 0:
-        raise ValueError("Quantity and price must both be positive.")
-    if len(invoice) > 30 or len(stock) > 30 or len(description) > 255 or len(country) > 80:
-        raise ValueError("A field is longer than its SQL Server column limit.")
+    description, quantity, price, country = validate_sale(description, quantity, price, country)
+    if not all(isinstance(value, str) for value in (invoice, stock, customer)):
+        raise ValueError("Invoice, stock code and customer ID must be text.")
+    invoice, stock, customer = invoice.strip(), stock.strip(), customer.strip()
+    if not invoice or not stock or max(len(invoice), len(stock), len(customer)) > 30:
+        raise ValueError("Invoice and stock code are required; IDs allow 30 characters.")
+    if invoice.upper().startswith("C"):
+        raise ValueError("A positive manual sale cannot use a cancellation invoice number.")
+    if not isinstance(when, datetime) or pd.isna(when) or when.tzinfo is not None:
+        raise ValueError("Invoice date must be a valid local date and time.")
     with db() as connection:
         connection.cursor().execute("""
             INSERT INTO dbo.Sales
             (InvoiceNo, StockCode, Description, Quantity, InvoiceDate,
              UnitPrice, CustomerID, Country, [Source])
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, N'manual')
-        """, invoice.strip(), stock.strip(), description.strip() or None,
-            int(quantity), when, round(float(price), 2),
-            customer.strip() or None, country.strip())
+        """, invoice, stock, description, quantity, when, price,
+            customer or None, country)
 
 
 def update_sale(sale_id, description, quantity, price, country, *, actor_role):
     require_admin(actor_role)
-    if int(quantity) <= 0 or float(price) <= 0 or not country.strip():
-        raise ValueError("Quantity and price must be positive; country is required.")
+    description, quantity, price, country = validate_sale(description, quantity, price, country)
+    try:
+        identifier = Decimal(str(sale_id))
+        if not identifier.is_finite() or identifier != identifier.to_integral_value() or not 1 <= identifier <= 2147483647:
+            raise ValueError("Sale ID must be a positive whole number.")
+    except InvalidOperation as error:
+        raise ValueError("Sale ID must be a positive whole number.") from error
     with db() as connection:
         cursor = connection.cursor()
         cursor.execute("""
             UPDATE dbo.Sales SET Description=?, Quantity=?, UnitPrice=?, Country=?
             WHERE SaleID=? AND [Source]=N'manual'
-        """, description.strip() or None, int(quantity),
-                       round(float(price), 2), country.strip(), int(sale_id))
+        """, description, quantity, price, country, int(identifier))
         if cursor.rowcount != 1:
             raise ValueError("Manual sale not found; original dataset is read-only.")

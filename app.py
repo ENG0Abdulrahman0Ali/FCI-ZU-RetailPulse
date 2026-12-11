@@ -1,5 +1,6 @@
 """RetailPulse — classroom sales analysis app with three local user roles."""
 from datetime import datetime
+import inspect
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
@@ -29,15 +30,20 @@ def draw(chart_function, frame):
     if fig is None:
         st.info("No suitable records for this chart.")
         return
-    st.pyplot(fig, clear_figure=True)
-    plt.close(fig)
+    options = {}
+    if "alt" in inspect.signature(st.pyplot).parameters:
+        options["alt"] = fig.axes[0].get_title() + "; positive gross sales view, not profit."
+    try:
+        st.pyplot(fig, clear_figure=True, **options)
+    finally:
+        plt.close(fig)
 
 
 def login_screen():
     st.title("RetailPulse")
     st.caption("Sales Data Analysis System | FCI-ZU")
     if not USERS_PATH.is_file() or not load_users():
-        st.warning("User accounts have not been configured on this computer.")
+        st.warning("Local accounts are missing or unreadable. Ask the administrator to check config/users.json or run setup.")
         st.code(r".\.venv\Scripts\python.exe setup_users.py", language="powershell")
         st.caption("Run this command once in VS Code Terminal to create the three local accounts.")
         st.stop()
@@ -48,7 +54,7 @@ def login_screen():
         with st.form("login_form"):
             username = st.text_input("Username", autocomplete="username")
             password = st.text_input("Password", type="password", autocomplete="current-password")
-            submitted = st.form_submit_button("Log In", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("Log In", type="primary")
         if submitted:
             account = authenticate(username, password)
             if account:
@@ -63,6 +69,9 @@ if "account" not in st.session_state:
     login_screen()
 
 account = st.session_state["account"]
+if not isinstance(account, dict):
+    del st.session_state["account"]
+    st.rerun()
 role = account.get("role")
 username = account.get("username")
 # Revalidate against the server's local accounts on each rerun.
@@ -91,9 +100,8 @@ st.caption("Data Analysis practical project | SQL Server + Python + Pandas")
 
 try:
     raw = load_data()
-except Exception as error:
+except Exception:
     st.error("Unable to read RetailPulseDB. Check SQL Server and your local .env settings.")
-    st.code(str(error))
     st.stop()
 
 st.sidebar.caption(f"SQL Server records: {len(raw):,}")
@@ -115,9 +123,12 @@ def dashboard():
             min_value=minimum, max_value=maximum
         )
         if isinstance(chosen, (tuple, list)) and len(chosen) == 2:
-            filtered = filtered.loc[
-                filtered["InvoiceDate"].dt.date.between(chosen[0], chosen[1])
-            ]
+            start = pd.Timestamp(chosen[0])
+            end = pd.Timestamp(chosen[1]) + pd.Timedelta(days=1)
+            filtered = filtered.loc[(filtered["InvoiceDate"] >= start) & (filtered["InvoiceDate"] < end)]
+        else:
+            st.info("Select both start and end dates to apply the date filter.")
+            return
 
     metrics = kpis(filtered)
     c1, c2, c3, c4 = st.columns(4)
@@ -140,7 +151,7 @@ def dashboard():
         products = top_products(filtered, 10)
         if not products.empty:
             st.dataframe(products.rename("Revenue (£)").reset_index(),
-                         hide_index=True, use_container_width=True)
+                         hide_index=True)
         else:
             st.info("No sales in this selection.")
     st.caption("Historical dataset: 2010–2011. New manual transactions have their own dates and Source='manual'.")
@@ -158,20 +169,20 @@ def data_workflow():
     c.metric("Columns in Source", 8)
     st.dataframe(raw[["InvoiceNo", "StockCode", "Description", "Quantity",
                       "InvoiceDate", "UnitPrice", "CustomerID", "Country"]].head(12),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True)
     st.caption("Data is read from the stored UCI Online Retail source and manual transactions.")
 
     st.subheader("2. Data Cleaning / Quality Checks (Lecture 3)")
     quality = data_quality(raw)
     st.dataframe(pd.DataFrame(quality.items(), columns=["Check", "Count"]),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True)
     st.info("Missing CustomerID and Description are retained as NULL. Duplicate-looking lines and outliers are flagged, not automatically deleted. Cancellations and invalid sales are excluded only from the separate sales view.")
 
     st.subheader("3. Data Transformation (Lecture 3)")
     st.markdown("Convert data types, calculate `TotalSales = Quantity × UnitPrice`, extract `InvoiceYear` and `InvoiceMonth`, and flag cancelled invoices.")
     st.dataframe(raw[["InvoiceNo", "Quantity", "UnitPrice", "TotalSales",
                       "InvoiceYear", "InvoiceMonth", "Cancelled"]].head(12),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True)
     st.markdown("**Min-Max Scaling — demonstration (not saved to database)**")
     st.dataframe(scaled_preview(valid_sales(raw), n=8), hide_index=True)
     st.caption("The sales data remains unchanged in SQL Server. Scaling illustrates a lecture technique, not a required step for revenue calculations.")
@@ -189,7 +200,7 @@ def visualization_page():
     if valid_sales(raw).empty:
         st.warning("No valid sales available for visualization.")
         return
-    st.caption("Matplotlib + Seaborn | Choose a chart group. Chart axes show analysis views, not edits to SQL records.")
+    st.caption("Matplotlib + Seaborn | All stored dates and countries; Dashboard filters apply only to Dashboard.")
     group = st.selectbox("Chart Category", [
         "Trends & Comparisons", "Distributions & Outliers",
         "Relationships & Correlation"
@@ -207,7 +218,7 @@ def visualization_page():
             draw(hist_chart, raw)
         with r:
             draw(box_chart, raw)
-        st.caption("For readability, histogram and box plot display values up to their 99th percentile; they do NOT delete source records.")
+        st.caption("Histogram displays quantities up to their 99th percentile. The box plot uses all valid prices, including outliers. Neither changes SQL records.")
     else:
         with l:
             draw(scatter_chart, raw)
@@ -224,15 +235,15 @@ def stats_probability_page():
     metrics = statistical_summary(raw)
     if metrics:
         st.dataframe(pd.DataFrame(metrics.items(), columns=["Measure", "Value"]),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True)
     st.caption("Positive skewness indicates a longer right tail. Pandas kurt() reports excess kurtosis (normal distribution ≈ 0).")
 
     st.subheader("GroupBy & Aggregation (Lecture 6)")
     agg_mode = st.radio("Group By", ["Country", "Product"], horizontal=True)
     if agg_mode == "Country":
-        st.dataframe(country_aggregation(raw).head(20), use_container_width=True)
+        st.dataframe(country_aggregation(raw).head(20))
     else:
-        st.dataframe(product_aggregation(raw).head(20), use_container_width=True)
+        st.dataframe(product_aggregation(raw).head(20))
     st.caption("Aggregation uses sum, mean, min, max, count, and unique invoice counts.")
 
     st.subheader("Probability (Lecture 7)")
@@ -241,7 +252,7 @@ def stats_probability_page():
     probs = probability_table(raw, country)
     if probs:
         st.dataframe(pd.DataFrame(probs.items(), columns=["Event", "Probability"]),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True)
     st.markdown(
         "**A = Invoice cancelled, B = Invoice from chosen country.** "
         "Addition: P(A or B) = P(A) + P(B) − P(A and B). "
@@ -255,6 +266,9 @@ def sales_management():
     if role != "admin":
         st.error("Admin access required.")
         st.stop()
+
+    if "sale_notice" in st.session_state:
+        st.success(st.session_state.pop("sale_notice"))
 
     st.subheader("Add New Sales Record")
     with st.form("new_sale", clear_on_submit=True):
@@ -276,22 +290,28 @@ def sales_management():
                          datetime.combine(date, time), price, customer, country,
                          actor_role=role)
                 load_data.clear()
-                st.success("New record saved in SQL Server.")
+                st.session_state["sale_notice"] = "New record saved in SQL Server. Dashboard data refreshed."
                 st.rerun()
-            except Exception as error:
+            except (ValueError, PermissionError) as error:
                 st.error(str(error))
+            except Exception:
+                st.error("Sale could not be saved. Ask the administrator to check the SQL connection.")
 
     st.subheader("Edit Saved Manual Entries")
     st.caption("Historical imported rows are read-only to preserve the original dataset.")
-    manual = load_manual_sales(250)
+    try:
+        manual = load_manual_sales(250)
+    except Exception:
+        st.error("Manual entries could not be loaded. Check the SQL connection and try again.")
+        return
     if manual.empty:
         st.info("No manually entered records yet.")
         return
-    st.dataframe(manual.head(25), hide_index=True, use_container_width=True)
+    st.dataframe(manual.head(25), hide_index=True)
     id_to_row = {int(item["SaleID"]): item for _, item in manual.iterrows()}
     chosen_id = st.selectbox("Select Manual SaleID", list(id_to_row))
     item = id_to_row[chosen_id]
-    with st.form("edit_manual"):
+    with st.form(f"edit_manual_{chosen_id}"):
         description = st.text_input("Description", value=str(item["Description"] or ""))
         quantity = st.number_input("Quantity", min_value=1, value=int(item["Quantity"]))
         price = st.number_input("Unit Price (£)", min_value=0.01,
@@ -301,10 +321,12 @@ def sales_management():
             try:
                 update_sale(chosen_id, description, quantity, price, country, actor_role=role)
                 load_data.clear()
-                st.success("Changes saved to SQL Server.")
+                st.session_state["sale_notice"] = "Changes saved to SQL Server. Dashboard data refreshed."
                 st.rerun()
-            except Exception as error:
+            except (ValueError, PermissionError) as error:
                 st.error(str(error))
+            except Exception:
+                st.error("Changes could not be saved. Ask the administrator to check the SQL connection.")
 
 
 if page == "Dashboard":

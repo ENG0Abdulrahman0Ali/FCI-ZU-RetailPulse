@@ -16,8 +16,8 @@ def prepare(df):
     """Stage 1-3: preserve raw records; convert types and derive useful fields."""
     frame = df.copy()
     if frame.empty:
-        return frame
-    frame["InvoiceDate"] = pd.to_datetime(frame["InvoiceDate"], errors="coerce")
+        frame = frame.reindex(columns=list(dict.fromkeys([*frame.columns, *DATA_COLUMNS])))
+    frame["InvoiceDate"] = pd.to_datetime(frame["InvoiceDate"], errors="coerce", format="mixed")
     frame["Quantity"] = pd.to_numeric(frame["Quantity"], errors="coerce")
     frame["UnitPrice"] = pd.to_numeric(frame["UnitPrice"], errors="coerce")
     frame["Country"] = frame["Country"].fillna("Unknown")
@@ -34,7 +34,9 @@ def valid_sales(df):
         return df.copy()
     return df.loc[
         (~df["Cancelled"]) & (df["Quantity"] > 0) &
-        (df["UnitPrice"] > 0) & df["InvoiceDate"].notna()
+        (df["UnitPrice"] > 0) & df["InvoiceDate"].notna() &
+        np.isfinite(df["Quantity"]) & np.isfinite(df["UnitPrice"]) &
+        np.isfinite(df["TotalSales"])
     ].copy()
 
 
@@ -52,13 +54,16 @@ def data_quality(df):
         "Cancellation lines": int(df["Cancelled"].sum()),
         "Nonpositive quantities": int((df["Quantity"] <= 0).sum()),
         "Nonpositive prices": int((df["UnitPrice"] <= 0).sum()),
+        "Missing or invalid dates": int(df["InvoiceDate"].isna().sum()),
+        "Missing or nonfinite quantities": int((~np.isfinite(df["Quantity"])).sum()),
+        "Missing or nonfinite prices": int((~np.isfinite(df["UnitPrice"])).sum()),
         "Rows in sales view": len(valid_sales(df)),
     }
 
 
 def outlier_summary(df, field="Quantity"):
     """IQR is diagnostic; never remove possible legitimate bulk orders."""
-    values = pd.to_numeric(df[field], errors="coerce").dropna()
+    values = pd.to_numeric(df[field], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
     if values.empty:
         return {}
     q1, q3 = values.quantile([0.25, 0.75])
@@ -73,7 +78,7 @@ def outlier_summary(df, field="Quantity"):
 
 def scaled_preview(df, field="Quantity", n=10):
     """Min-max transformation demonstration on a preview, not stored in SQL."""
-    s = pd.to_numeric(df[field], errors="coerce").dropna()
+    s = pd.to_numeric(df[field], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
     if s.empty:
         return pd.DataFrame(columns=[field, "MinMaxScaled"])
     minimum, maximum = s.min(), s.max()
