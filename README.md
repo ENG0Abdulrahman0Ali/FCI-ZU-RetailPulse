@@ -76,6 +76,23 @@ Interactive Dashboard & Insights
 
 The analytical copy also excludes invalid dates and nonfinite numbers from sales totals. Missing countries are labeled `Unknown` in memory; missing customer IDs and descriptions remain missing. Quality counts expose these exceptions. The source workbook and stored dataset are not rewritten by analysis.
 
+
+## 🎓 Course Coverage (LEC1–LEC7)
+
+The practical applies the lecture concepts to the Online Retail dataset. Source rows and optional missing values stay intact; cleaning rules create an analytical view instead of deleting or rewriting imported records.
+
+| Lecture | Topics reflected in RetailPulse |
+|---|---|
+| LEC1 | Data analysis for finding patterns and supporting decisions through the retail dashboard. |
+| LEC2 | Data understanding and EDA, descriptive measures, spread and IQR; the project shows the stored source columns and quality counts. |
+| LEC3 | Cleaning and transformation: missing-value and duplicate diagnostics, cancellation/outlier flags, derived sales/date fields, and a non-persistent Min-Max scaling example. |
+| LEC4 | Distribution shape through skewness and excess kurtosis in the statistics view. |
+| LEC5 | Matplotlib and Seaborn visualizations for trends, category comparisons, distributions, outliers and relationships. |
+| LEC6 | Country and product GroupBy summaries. Country groups show revenue, average quantity, minimum/maximum prices and line counts; product groups show revenue, units and unique invoice counts. |
+| LEC7 | Empirical invoice-level event, complement, joint, union, conditional and Bayes probabilities; values describe historical data and are not predictions. |
+
+Scatter and correlation charts use reproducible samples for display. Outliers are flagged and retained; cancellations and nonpositive sales lines are excluded only from positive gross-sales metrics. Missing source fields remain stored, with missing countries labelled `Unknown` in the analysis view.
+
 ## 📈 Dashboard & Visualizations
 
 - **KPIs:** Gross sales revenue (GBP), unique invoices, units sold, known customers.
