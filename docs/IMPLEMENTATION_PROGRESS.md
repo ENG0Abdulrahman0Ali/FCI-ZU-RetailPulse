@@ -18,7 +18,7 @@
 - [x] M0 — Codex audit of code, lectures (if accessible), risks and prioritized plan.
 - [x] M1 — Baseline tests and reproducible smoke-test harness.
 - [x] M2 — Login/role checks with negative tests and usability review.
-- [!] M3 — Course-aligned data pipeline clarity and data quality/EDA accuracy.
+- [x] M3 — Course-aligned data pipeline clarity and data quality/EDA accuracy.
 - [!] M4 — Dashboard/charts correctness, performance and manual-sales flow.
 - [x] M5 — README polish / Windows startup / privacy notes.
 - [!] M6 — automated verification passed and draft PR opened; owner review and real SQL acceptance pending.
@@ -31,10 +31,10 @@
 - The viewer counter in the README is not a verified unique visitor metric.
 
 ## Current status
-- **OWNER_REVIEW_PENDING** — Draft PR #2 open; 33 local and CI tests passed. M6 remains incomplete until owner review and local acceptance. Real SQL persistence, exact lecture-PDF alignment and browser visual review remain UNVERIFIED.
-- Next action: owner reviews draft PR #2 and runs the README local acceptance checklist against the existing SQL instance after backup/explicit write approval. Provide original lecture PDFs for exact alignment review.
+- **OWNER_REVIEW_PENDING** — Draft PR #2 remains open. The prior 33-test validation is recorded below. M3 course alignment has now been checked against LEC1–LEC7 and documented. M6 remains incomplete pending owner acceptance. Real SQL persistence and browser visual/accessibility review are UNVERIFIED.
+- Next action: owner reviews draft PR #2, runs the three-role checklist and completes browser visual review. If Codex is to perform any live SQL insert/update test, obtain explicit approval and a backup first.
 - Permissions: none granted for destructive changes, merge, deploy or private-account changes.
-- Remaining environment limits: Git CLI DNS unavailable; GitHub API works. SQL environment/credentials absent. Loopback HTTP verification timed out.
+- Remaining environment limits: connected GitHub API works, but Git CLI cannot authenticate to the private repository in this session. No local SQL connection was attempted. Earlier loopback HTTP verification timed out; browser visual/accessibility review remains pending.
 
 ## Agent checkpoint log (append, never replace prior evidence)
 | Time (Africa/Cairo) | Milestone | State | Commit / Test | Evidence / Next action |
@@ -121,3 +121,11 @@ Commit / PR:
 - CI warnings remaining: expected AppTest bare-mode ScriptRunContext notices and preexisting GitHub Actions Node deprecation. No new chart or Streamlit width deprecations in final tests.
 - Resume: verify latest documentation-only checkpoint CI, then owner review. Real SQL save/restart is UNVERIFIED: environment lacks owner's G: project, local SQL configuration and credentials. Do not run schema/import scripts. Obtain backup and explicit owner authorization before any live test insert/update.
 - Exact lecture alignment and browser visual/accessibility review remain UNVERIFIED. HTTP loopback health check timed out; temporary server stopped. No claim of visual certification or measured full-dataset performance.
+
+### 2026-12-11 Africa/Cairo — M3 exact lecture-PDF alignment DONE
+- Reviewed the user's seven Data Analysis PDFs. LEC1 introduces data analysis and decision support; LEC2 covers data understanding, loading, preprocessing, univariate analysis and IQR; LEC3 expands cleaning, missing/duplicate/outlier handling and transformation; LEC4 covers skewness and kurtosis; LEC5 visualization; LEC6 GroupBy/aggregation; LEC7 probability and conditional/Bayes rules.
+- Compared those topics with the PR branch's app.py, analysis.py and charts.py: the UI demonstrates source understanding and quality checks, non-destructive derived fields/scaling, IQR diagnostics, descriptive distribution statistics, charts, country/product aggregates and invoice-level empirical probability.
+- README.md now includes an LEC1–LEC7 coverage table. No code behavior, tests, SQL schema or data changed in this milestone.
+- Documentation commit: b5c2987d6b249ab7440cf90be7a68c2f29e1c3dd. Tests were not rerun for this documentation-only update; prior 33-test result remains historical evidence, not a claim about this commit.
+- No SQL connection, import, schema change or data write was performed.
+- Next: owner visual review and local role acceptance. Live persistence verification remains pending; any agent-written test row requires explicit approval and backup.
